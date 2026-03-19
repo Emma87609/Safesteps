@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeSteps | Play & Learn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Outfit:wght@900&display=swap');
+        
+        body { 
+            font-family: 'Fredoka', sans-serif; 
+            background: #0f172a; 
+            color: white;
+            user-select: none;
+        }
+
+        /* Neon Chiroqlar */
+        .neon-shadow-pink { box-shadow: 0 0 20px rgba(236, 72, 153, 0.5); }
+        .neon-shadow-cyan { box-shadow: 0 0 20px rgba(34, 211, 238, 0.5); }
+
+        /* Tugma bosilish effekti */
+        .btn-active { transition: all 0.1s; border-bottom: 6px solid rgba(0,0,0,0.3); }
+        .btn-active:active { transform: translateY(4px); border-bottom-width: 0px; }
+
+        /* Sahifalar animatsiyasi */
+        .screen { display: none; }
+        .screen.active { display: block; animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Progress Bar */
+        .progress-fill { transition: width 0.5s ease-in-out; }
+
+        .floating { animation: float 3s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen bg-slate-950 pb-20">
+
+    <nav class="p-6 flex justify-between items-center sticky top-0 bg-slate-950/80 backdrop-blur-md z-50">
+        <div class="flex items-center gap-3" onclick="showScreen('home')">
+            <div class="w-10 h-10 bg-cyan-400 rounded-xl flex items-center justify-center text-slate-900 shadow-lg floating">
+                <i class="fas fa-robot text-xl"></i>
+            </div>
+            <span class="text-xl font-black italic tracking-tighter">SafeSteps</span>
+        </div>
+        <div class="bg-white/10 px-4 py-2 rounded-2xl flex items-center gap-2 border border-white/10">
+            <span class="text-yellow-400">⭐</span>
+            <span id="score" class="font-bold text-sm">1250</span>
+        </div>
+    </nav>
+
+    <main id="home" class="screen active p-6">
+        <div class="bg-gradient-to-br from-pink-500 to-purple-600 p-8 rounded-[3rem] mb-8 shadow-xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 opacity-20 text-8xl -rotate-12 translate-x-4 translate-y-4">🤟</div>
+            <h2 class="text-2xl font-black mb-1">Xush kelibsiz!</h2>
+            <p class="text-sm opacity-90 mb-6 italic">Bugun kiber-olamni birga o'rganamiz!</p>
+            <div class="w-full bg-black/20 h-3 rounded-full overflow-hidden">
+                <div id="main-progress" class="progress-fill bg-white h-full w-[65%]"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div onclick="showScreen('quiz')" class="btn-active bg-cyan-400 p-6 rounded-[2.5rem] text-center neon-shadow-cyan">
+                <div class="text-4xl mb-2">🎮</div>
+                <p class="font-black text-slate-900 text-xs italic uppercase">O'yinlar</p>
+            </div>
+            <div onclick="showScreen('lessons')" class="btn-active bg-pink-500 p-6 rounded-[2.5rem] text-center neon-shadow-pink">
+                <div class="text-4xl mb-2">📚</div>
+                <p class="font-black text-white text-xs italic uppercase">Darslar</p>
+            </div>
+            <div onclick="showScreen('dictionary')" class="btn-active bg-yellow-400 p-6 rounded-[2.5rem] text-center shadow-[0_0_20px_rgba(250,204,21,0.4)]">
+                <div class="text-4xl mb-2">🤟</div>
+                <p class="font-black text-slate-900 text-xs italic uppercase text-center">Lug'at</p>
+            </div>
+            <div onclick="showScreen('safety')" class="btn-active bg-green-400 p-6 rounded-[2.5rem] text-center shadow-[0_0_20px_rgba(74,222,128,0.4)]">
+                <div class="text-4xl mb-2">🔐</div>
+                <p class="font-black text-slate-900 text-xs italic uppercase">Xavfsizlik</p>
+            </div>
+        </div>
+    </main>
+
+    <main id="quiz" class="screen p-6">
+        <button onclick="showScreen('home')" class="mb-6 text-xs font-bold opacity-50 uppercase tracking-widest italic">← Ortga qaytish</button>
+        <div class="bg-slate-900 border border-white/10 p-6 rounded-[2.5rem] text-center">
+            <h3 class="text-xl font-black mb-6 italic italic">Kiber-Viktorina</h3>
+            <div id="question-box">
+                <p class="text-lg mb-8 font-medium">Notanish odam link yuborsa nima qilasiz?</p>
+                <div class="space-y-3">
+                    <button onclick="answer(false)" class="w-full p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-red-500/20 transition italic font-bold">Uni ochib ko'raman</button>
+                    <button onclick="answer(true)" class="w-full p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-green-500/20 transition italic font-bold">Uni o'chirib tashlayman</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="dictionary" class="screen p-6">
+        <button onclick="showScreen('home')" class="mb-6 text-xs font-bold opacity-50 uppercase tracking-widest italic">← Ortga qaytish</button>
+        <h2 class="text-3xl font-black mb-8 italic italic">Surdo-Lug'at</h2>
+        <div class="space-y-4">
+            <div class="bg-slate-900 p-5 rounded-3xl flex justify-between items-center group active:scale-95 transition" onclick="playSign('fishing')">
+                <span class="text-lg font-bold italic">FISHING</span>
+                <i class="fas fa-play-circle text-2xl text-yellow-400"></i>
+            </div>
+            <div class="bg-slate-900 p-5 rounded-3xl flex justify-between items-center opacity-50 italic">
+                <span class="text-lg font-bold italic">PASSWORD</span>
+                <span class="text-[10px]">TEZ KUNDA</span>
+            </div>
+        </div>
+    </main>
+
+    <main id="lessons" class="screen p-6">
+        <button onclick="showScreen('home')" class="mb-6 text-xs font-bold opacity-50 uppercase tracking-widest italic">← Ortga qaytish</button>
+        <h2 class="text-3xl font-black mb-8 text-pink-500 italic">Darslar jadvali</h2>
+        <div class="grid grid-cols-1 gap-4">
+            <div class="bg-white/5 p-6 rounded-3xl border-l-8 border-pink-500 italic">
+                <span class="text-[10px] font-bold text-pink-500 uppercase">1-Missiya</span>
+                <h4 class="text-xl font-bold mt-1 italic">Parol qanday yaratiladi?</h4>
+                <button class="mt-4 bg-pink-500 text-white px-6 py-2 rounded-xl text-xs font-black">BOSHLASH</button>
+            </div>
+        </div>
+    </main>
+
+    <div class="fixed bottom-6 left-6 right-6 h-20 bg-slate-900/90 backdrop-blur-xl rounded-[2.5rem] border border-white/10 flex justify-around items-center px-4 shadow-2xl z-50">
+        <button onclick="showScreen('home')" class="w-12 h-12 flex items-center justify-center text-xl text-cyan-400"><i class="fas fa-home"></i></button>
+        <button onclick="showScreen('quiz')" class="w-12 h-12 flex items-center justify-center text-xl text-slate-500"><i class="fas fa-gamepad"></i></button>
+        <button onclick="showScreen('dictionary')" class="w-12 h-12 flex items-center justify-center text-xl text-slate-500"><i class="fas fa-sign-language"></i></button>
+        <button onclick="showScreen('lessons')" class="w-12 h-12 flex items-center justify-center text-xl text-slate-500"><i class="fas fa-graduation-cap"></i></button>
+    </div>
+
+    <script>
+        // SAHIFALARNI ALMASHTIRISH
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            // Pastki navigatsiya rangini yangilash
+            document.querySelectorAll('.fixed button i').forEach(icon => {
+                icon.classList.remove('text-cyan-400');
+                icon.classList.add('text-slate-500');
+            });
+            // Bu yerda biroz mantiqiy xato bo'lmasligi uchun:
+            // Haqiqiy ilovalarda buni avtomatik qilish uchun qo'shimcha kod kerak
+        }
+
+        // SAVOL-JAVOB O'YINI
+        let currentScore = 1250;
+        function answer(isCorrect) {
+            const box = document.getElementById('question-box');
+            if(isCorrect) {
+                currentScore += 100;
+                document.getElementById('score').innerText = currentScore;
+                box.innerHTML = `
+                    <div class="text-green-400 mb-4 animate-bounce"><i class="fas fa-check-circle text-6xl"></i></div>
+                    <h4 class="text-xl font-bold mb-2 italic">To'ppa-to'g'ri!</h4>
+                    <p class="text-sm opacity-70 mb-6 italic">+100 XP qo'shildi!</p>
+                    <button onclick="resetQuiz()" class="bg-cyan-400 text-slate-900 px-8 py-3 rounded-2xl font-black italic">YANA O'YNACH</button>
+                `;
+            } else {
+                alert("Xato! Qayta urunib ko'ring 🧐");
+            }
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz').innerHTML = `
+                <button onclick="showScreen('home')" class="mb-6 text-xs font-bold opacity-50 uppercase tracking-widest italic italic">← Ortga qaytish</button>
+                <div class="bg-slate-900 border border-white/10 p-6 rounded-[2.5rem] text-center">
+                    <h3 class="text-xl font-black mb-6 italic italic">Kiber-Viktorina</h3>
+                    <div id="question-box">
+                        <p class="text-lg mb-8 font-medium italic">Begona kishi parolingizni so'rasa berasizmi?</p>
+                        <div class="space-y-3">
+                            <button onclick="answer(false)" class="w-full p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-red-500/20 transition italic font-bold">Ha, beraman</button>
+                            <button onclick="answer(true)" class="w-full p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-green-500/20 transition italic font-bold">Yo'q, bu sir!</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function playSign(word) {
+            alert(word.toUpperCase() + " terminining surdo-videosi yuklanmoqda... 🤟");
+        }
+    </script>
+</body>
+</html>Ss
